@@ -1,0 +1,68 @@
+python -m venv venv สรา้ง 
+
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\activate
+pip install -r requirements.txt
+python app/main.py
+รัน python main.py จะเห็น * Running on http://127.0.0.1:5000
+เปิดฟอเดอร์ที่มี ngrok.exe  
+เปิดเทอมีนอลแลวาง
+.\ngrok.exe config add-authtoken 2y2LGwFG8NoxBniviRZDClz9lDx_2eCV7qj3mur3usay5JbA4
+
+.\ngrok.exe http 5000
+
+วาง url ที่ได้ ที่line กด Verify (ต้อง Success)
+
+ลองได้เลย 
+
+#############################
+
+เปิดเทอร์มินัลในโฟลเดอร์โปรเจกต์ แล้วรัน (Build Docker image)
+docker build -t flask-ngrok-app .
+
+Run Docker container(ถ้ารันใหม่ ใช้อันนี้พอ )
+docker run --rm -it -p 5000:5000 flask-ngrok-app
+
+จะเห็น ngrok URL ขึ้นว่า 
+Forwarding    https:/
+
+๒๒๒๒๒๒๒๒๒๒๒๒๒๒๒๒๒
+docker ps
+docker compose down
+
+docker compose up --build
+docker compose up -d(background)
+docker compose up(ถ้าไม่ต้อง build ใหม่ (แต่แนะนำให้ build ใหม่เวลาแก้โค้ด) ใช้)
+
+ดู URL ของ ngrok ได้ 2 วิธี
+
+ใน log (docker compose logs ngrok หรือดูใน console)
+หรือ เข้าเว็บ http://localhost:4040 จะเห็น public URL ของ ngrok
+
+กรณีอัพเดทข้อมูล
+docker compose down
+docker compose up --build -d
+
+
+rag_lineoa/
+├── app/
+│   ├── main.py
+│   └── data/
+│       ├── ข้อมูลบริษัท.txt
+│       └── บริการของเรา.txt
+├── .env
+├── Dockerfile
+├── requirements.txt
+├── docker-compose.yml
+└── README.md       
+
+ตั้ง DEFAULT_PROJECT ใน .env (เช่น DEFAULT_PROJECT=Project_Alpha) จะได้ไม่ต้องสลับทุกครั้ง
+ทำสคริปต์รันเร็วๆ (run_cli.bat / run_webhook.bat) หรือ .sh สำหรับ macOS/Linux
+อัปเกรดแพ็กเกจ LlamaIndex ไปตัวใหม่เพื่อลด DeprecationWarning เมื่อสะดวก
+เปิด /status เช็คสุขภาพเป็นประจำ หรือเก็บ log เพิ่ม latency/ข้อผิดพลาด
+เสริม auto-reindex เมื่อไฟล์ใน app/data เปลี่ยน (ใช้ watchdog) หากมีการอัปเดตเอกสารบ่อย
+ต้องการให้ผม:
+
+สร้างสคริปต์รัน (bat/sh) ให้เลย หรือ
+เปิด Pull Request ใส่โค้ดทั้งหมดเข้าที่ repo ของคุณ

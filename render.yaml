@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sitepilot-app
+    env_file:
+      - .env
+    # แมปโฟลเดอร์ข้อมูลจากโฮสต์เข้าไปในคอนเทนเนอร์ เพื่ออัปเดตไฟล์ได้โดยไม่ต้อง build ภาพใหม่
+    volumes:
+      - ./app/data:/app/app/data:ro
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5000/status >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: sitepilot-ngrok
+    depends_on:
+      app:
+        condition: service_healthy
+    env_file:
+      - .env.ngrok
+    # เปิด tunnel ไปยัง service app:5000
+    command: >
+      http app:5000
+    ports:
+      - "4040:4040"   # ngrok Web UI (ดู public URL และทราฟฟิก)
+    restart: unless-stopped
